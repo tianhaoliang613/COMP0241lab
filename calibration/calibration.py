@@ -52,7 +52,7 @@ np.savez('calibration_data.npz', camera_matrix=camera_matrix, dist_coeffs=dist_c
 # Step 7: Use the calibration results to undistort an image
 img = cv2.imread('./calibration_images/calibration_image_02.jpg')  # Replace with an image to undistort
 # img = cv2.cvtColor()
-h, w = img.shape[:2]
+h, w = img.shape[:2] 
 new_camera_matrix, roi = cv2.getOptimalNewCameraMatrix(camera_matrix, dist_coeffs, (w, h), 1, (w, h))
 
 # Undistort the image
@@ -72,7 +72,25 @@ for i in range(len(objpoints)):
 print("total error: {}".format(mean_error / len(objpoints)))
 
 # Display the original and undistorted images
+# Create a function to resize images while maintaining aspect ratio
+def resize_for_display(image, width):
+    h, w, _ = image.shape
+    height = int(width * (h / w))
+    return cv2.resize(image, (width, height), interpolation=cv2.INTER_AREA)
+
+# Resize both images to a width of 1024 pixels for easy viewing
+display_width = 1024
+resized_original = resize_for_display(img, display_width)
+resized_undistorted = resize_for_display(undistorted_img, display_width)
+
+
 cv2.imshow('Original Image', img)
+output_fname = fname.replace('.jpg', 'original_image.jpg')
+cv2.imwrite(output_fname, img)
+
 cv2.imshow('Undistorted Image', undistorted_img)
+output_fname = fname.replace('.jpg', 'undistorted_image.jpg')
+cv2.imwrite(output_fname, undistorted_img)
+
 cv2.waitKey(0)
 cv2.destroyAllWindows()
